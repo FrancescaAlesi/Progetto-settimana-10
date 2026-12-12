@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap';
+import { Row, Col, Alert } from 'react-bootstrap';
 import { buildWeatherUrl } from '../config';
 import SunSpinner from '../components/SunSpinner';
 import TopBar from '../components/TopBar';
@@ -23,7 +23,7 @@ const Dashboard = ({ onToggleSidebar, onCityChange }) => {
 
   const [savedCities, setSavedCities] = useState(() => {
     try {
-      const saved = localStorage.getItem('weather_cities_v2');
+      const saved = localStorage.getItem('cittaPreferite');
       if (!saved) return DEFAULT_CITIES;
       const parsed = JSON.parse(saved);
       if (!Array.isArray(parsed)) return DEFAULT_CITIES;
@@ -41,15 +41,13 @@ const Dashboard = ({ onToggleSidebar, onCityChange }) => {
   });
 
   const [unit, setUnit] = useState('metric');
-  const [darkMode, setDarkMode] = useState(false);
-
   const [currentWeather, setCurrentWeather] = useState(null);
   const [forecastList, setForecastList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errore, setErrore] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem('weather_cities_v2', JSON.stringify(savedCities));
+    localStorage.setItem('cittaPreferite', JSON.stringify(savedCities));
   }, [savedCities]);
 
   const handleSelectCity = (cityItem) => {
@@ -110,27 +108,6 @@ const Dashboard = ({ onToggleSidebar, onCityChange }) => {
     return () => controller.abort();
   }, [activeCity, unit, savedCities]);
 
-  const handleAddCity = () => {
-    if (!currentWeather?.name) return;
-    const displayName =
-      currentWeather.name === 'Rome' && currentWeather.sys.country === 'IT'
-        ? 'Roma'
-        : currentWeather.name;
-
-    const exists = savedCities.some(
-      (c) => c?.label?.toLowerCase() === displayName.toLowerCase()
-    );
-    if (!exists) {
-      setSavedCities([
-        ...savedCities,
-        {
-          label: displayName,
-          query: `${currentWeather.name},${currentWeather.sys.country}`
-        }
-      ]);
-    }
-  };
-
   const handleToggleFavorite = () => {
     if (!currentWeather?.name) return;
     const displayName =
@@ -177,18 +154,15 @@ const Dashboard = ({ onToggleSidebar, onCityChange }) => {
     );
 
   return (
-    <Row className={`g-0 h-100 ${darkMode ? 'theme-dark' : ''}`}>
+    <Row className="g-0 h-100">
       <Col lg={8} className="left-panel p-4">
         <TopBar
           currentWeather={currentWeather}
           displayCityName={normalizedName}
           savedCities={savedCities}
           onSelectCity={handleSelectCity}
-          onAddCity={handleAddCity}
           unit={unit}
           onChangeUnit={setUnit}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode(!darkMode)}
           onToggleSidebar={onToggleSidebar}
         />
 

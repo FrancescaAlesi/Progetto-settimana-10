@@ -149,7 +149,6 @@ const TemperatureChart = ({ forecastList, unit }) => {
                     stroke="#169388"
                     strokeWidth="2"
                   />
-                  {/* Area invisibile larga per intercettare subito il passaggio del mouse */}
                   <rect
                     x={pt.x - hitWidth / 2}
                     y={0}

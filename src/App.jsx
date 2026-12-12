@@ -29,7 +29,6 @@ const MainLayout = ({ isSidebarOpen, darkMode, onToggleDarkMode }) => {
             md={isSidebarOpen ? 9 : 12}
             lg={isSidebarOpen ? 10 : 12}
           >
-            {/* Qui React Router inietta la pagina attiva */}
             <Outlet />
           </Col>
         </Row>

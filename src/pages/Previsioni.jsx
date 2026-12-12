@@ -30,7 +30,7 @@ const Previsioni = ({
   const [searchInput, setSearchInput] = useState('');
   const [savedCities] = useState(() => {
     try {
-      const saved = localStorage.getItem('weather_cities_v2');
+      const saved = localStorage.getItem('cittaPreferite');
       return saved ? JSON.parse(saved) : DEFAULT_CITIES;
     } catch {
       return DEFAULT_CITIES;

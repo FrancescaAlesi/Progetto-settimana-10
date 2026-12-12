@@ -1,5 +1,4 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useState, useEffect } from 'react';
 import {
   Row,
   Col,
@@ -8,9 +7,8 @@ import {
   Badge,
   Modal,
   Form,
-  Spinner,
-  Alert,
-} from "react-bootstrap";
+  Alert
+} from 'react-bootstrap';
 import {
   FiMenu,
   FiPlus,
@@ -20,41 +18,38 @@ import {
   FiCloud,
   FiCloudRain,
   FiAlignLeft,
-  FiTrash2,
-} from "react-icons/fi";
-import { buildWeatherUrl } from "../config";
-import SunSpinner from "../components/SunSpinner";
+  FiTrash2
+} from 'react-icons/fi';
+import { buildWeatherUrl } from '../config';
+import SunSpinner from '../components/SunSpinner';
 
 const DEFAULT_CITIES = [
-  { label: "Genova", query: "Genova,IT" },
-  { label: "Milano", query: "Milano,IT" },
-  { label: "Roma", query: "Roma,IT" },
-  { label: "Napoli", query: "Napoli,IT" },
-  { label: "Torino", query: "Torino,IT" },
-  { label: "Firenze", query: "Firenze,IT" },
+  { label: 'Genova', query: 'Genova,IT' },
+  { label: 'Milano', query: 'Milano,IT' },
+  { label: 'Roma', query: 'Roma,IT' },
+  { label: 'Napoli', query: 'Napoli,IT' },
+  { label: 'Torino', query: 'Torino,IT' },
+  { label: 'Firenze', query: 'Firenze,IT' }
 ];
 
 const MieCitta = ({
-  selectedCity = "Genova",
-  onSelectCity,
+  selectedCity = 'Genova',
   isSidebarOpen,
-  onToggleSidebar,
+  onToggleSidebar
 }) => {
-  const navigate = useNavigate();
-
   const [savedCities, setSavedCities] = useState(() => {
     try {
-      const saved = localStorage.getItem("weather_cities_v2");
+      const saved = localStorage.getItem('cittaPreferite');
       if (!saved) return DEFAULT_CITIES;
       const parsed = JSON.parse(saved);
       return Array.isArray(parsed) && parsed.length > 0
         ? parsed.map((item) =>
-            typeof item === "string"
+            typeof item === 'string'
               ? {
                   label: item,
-                  query: item.toLowerCase() === "roma" ? "Roma,IT" : item,
+                  query: item.toLowerCase() === 'roma' ? 'Roma,IT' : item
                 }
-              : item,
+              : item
           )
         : DEFAULT_CITIES;
     } catch {
@@ -66,12 +61,11 @@ const MieCitta = ({
   const [isLoading, setIsLoading] = useState(true);
   const [errore, setErrore] = useState(null);
 
-  // Stato Modal "+ Aggiungi nuova città"
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newCityName, setNewCityName] = useState("");
+  const [newCityName, setNewCityName] = useState('');
 
   useEffect(() => {
-    localStorage.setItem("weather_cities_v2", JSON.stringify(savedCities));
+    localStorage.setItem('cittaPreferite', JSON.stringify(savedCities));
   }, [savedCities]);
 
   useEffect(() => {
@@ -82,9 +76,9 @@ const MieCitta = ({
       setErrore(null);
       try {
         const requests = savedCities.map(async (cityObj) => {
-          const url = buildWeatherUrl("weather", {
+          const url = buildWeatherUrl('weather', {
             q: cityObj.query,
-            units: "metric",
+            units: 'metric'
           });
           const res = await fetch(url, { signal: controller.signal });
           if (!res.ok) return null;
@@ -98,15 +92,15 @@ const MieCitta = ({
             description:
               data.weather[0].description.charAt(0).toUpperCase() +
               data.weather[0].description.slice(1),
-            main: data.weather[0].main,
+            main: data.weather[0].main
           };
         });
 
         const results = await Promise.all(requests);
         setCitiesWeather(results.filter(Boolean));
       } catch (err) {
-        if (err.name !== "AbortError") {
-          setErrore("Errore nel caricamento delle città.");
+        if (err.name !== 'AbortError') {
+          setErrore('Errore nel caricamento delle città.');
         }
       } finally {
         setIsLoading(false);
@@ -123,7 +117,7 @@ const MieCitta = ({
     if (!trimmed) return;
 
     const alreadyExists = savedCities.some(
-      (c) => c.label.toLowerCase() === trimmed.toLowerCase(),
+      (c) => c.label.toLowerCase() === trimmed.toLowerCase()
     );
 
     if (!alreadyExists) {
@@ -132,12 +126,12 @@ const MieCitta = ({
         ...savedCities,
         {
           label: formattedLabel,
-          query: trimmed.toLowerCase() === "roma" ? "Roma,IT" : trimmed,
-        },
+          query: trimmed.toLowerCase() === 'roma' ? 'Roma,IT' : trimmed
+        }
       ]);
     }
 
-    setNewCityName("");
+    setNewCityName('');
     setShowAddModal(false);
   };
 
@@ -146,32 +140,27 @@ const MieCitta = ({
     if (savedCities.length <= 1) return;
     setSavedCities(
       savedCities.filter(
-        (c) => c.label.toLowerCase() !== labelToRemove.toLowerCase(),
-      ),
+        (c) => c.label.toLowerCase() !== labelToRemove.toLowerCase()
+      )
     );
   };
 
-  const handleCardClick = (label) => {
-    if (onSelectCity) onSelectCity(label);
-  };
-
   const renderIcon = (main) => {
-    if (main === "Clear") return <FiSun size={42} className="text-warning" />;
-    if (main === "Rain" || main === "Drizzle")
+    if (main === 'Clear') return <FiSun size={42} className="text-warning" />;
+    if (main === 'Rain' || main === 'Drizzle')
       return <FiCloudRain size={42} className="text-secondary" />;
-    if (main === "Mist" || main === "Fog" || main === "Haze")
+    if (main === 'Mist' || main === 'Fog' || main === 'Haze')
       return <FiAlignLeft size={42} className="text-secondary" />;
     return <FiCloud size={42} className="text-secondary" />;
   };
 
   const maxBarValue = Math.max(
     ...citiesWeather.map((c) => Math.max(c.temp, c.windKmh)),
-    25,
+    25
   );
 
   return (
     <div className="p-4">
-      {/* Intestazione */}
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
         <div className="d-flex align-items-center gap-3">
           <Button
@@ -180,7 +169,7 @@ const MieCitta = ({
             size="sm"
             onClick={onToggleSidebar}
             className="theme-toggle-btn rounded-circle border-0"
-            title={isSidebarOpen ? "Chiudi menu" : "Apri menu"}
+            title={isSidebarOpen ? 'Chiudi menu' : 'Apri menu'}
           >
             <FiMenu size={18} />
           </Button>
@@ -205,7 +194,6 @@ const MieCitta = ({
 
       {!isLoading && !errore && (
         <>
-          {/* Griglia Card Città (3 colonne su desktop) */}
           <Row className="row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 mb-4">
             {citiesWeather.map((cityData) => {
               const isDefault =
@@ -215,7 +203,7 @@ const MieCitta = ({
                 <Col key={cityData.label}>
                   <Card
                     className={`favorite-city-card h-100 ${
-                      isDefault ? "is-default" : ""
+                      isDefault ? 'is-default' : ''
                     }`}
                   >
                     <Card.Body className="p-4 d-flex flex-column justify-content-between">
@@ -286,7 +274,6 @@ const MieCitta = ({
             })}
           </Row>
 
-          {/* Grafico Comparativo */}
           <Card className="chart-box border-0">
             <Card.Body className="p-4">
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -308,18 +295,18 @@ const MieCitta = ({
                   {citiesWeather.map((c) => {
                     const tempHeight = Math.max(
                       12,
-                      Math.round((Math.max(c.temp, 0) / maxBarValue) * 110),
+                      Math.round((Math.max(c.temp, 0) / maxBarValue) * 110)
                     );
                     const windHeight = Math.max(
                       12,
-                      Math.round((c.windKmh / maxBarValue) * 110),
+                      Math.round((c.windKmh / maxBarValue) * 110)
                     );
 
                     return (
                       <Col key={c.label}>
                         <div
                           className="d-flex align-items-end justify-content-center gap-2"
-                          style={{ height: "120px" }}
+                          style={{ height: '120px' }}
                         >
                           <div
                             className="comp-bar-teal"
@@ -337,7 +324,7 @@ const MieCitta = ({
                         </small>
                         <small
                           className="text-muted-custom"
-                          style={{ fontSize: "0.74rem" }}
+                          style={{ fontSize: '0.74rem' }}
                         >
                           {c.temp}° / {c.windKmh} km/h
                         </small>
@@ -351,7 +338,6 @@ const MieCitta = ({
         </>
       )}
 
-      {/* Modal per aggiungere una nuova città */}
       <Modal show={showAddModal} onHide={() => setShowAddModal(false)} centered>
         <Modal.Header closeButton>
           <Modal.Title className="h5 fw-bold">Aggiungi nuova città</Modal.Title>

@@ -77,7 +77,6 @@ const TopBar = ({
         </Form>
       </Col>
 
-      {/* Pillole città senza il + */}
       <Col xs={12} md="auto" className="d-flex align-items-center flex-wrap gap-1">
         {savedCities.map((item) => {
           const cityLabel = typeof item === 'string' ? item : item.label;
