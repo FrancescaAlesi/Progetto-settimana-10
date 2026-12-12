@@ -24,7 +24,7 @@ const TemperatureChart = ({ forecastList, unit }) => {
     });
 
   const svgWidth = 620;
-  const svgHeight = 145;
+  const svgHeight = 185;
   const padLeft = 28;
   const padRight = 16;
   const padTop = 14;

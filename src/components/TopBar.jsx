@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { Row, Col, Form, Button, ButtonGroup } from 'react-bootstrap';
-import { FiSearch, FiMapPin, FiPlus, FiSun, FiMoon } from 'react-icons/fi';
+import { FiSearch, FiMapPin, FiMenu } from 'react-icons/fi';
 
 const TopBar = ({
   currentWeather,
   displayCityName,
   savedCities,
   onSelectCity,
-  onAddCity,
   unit,
   onChangeUnit,
-  darkMode,
-  onToggleDarkMode
+  onToggleSidebar
 }) => {
   const [searchInput, setSearchInput] = useState('');
 
@@ -36,9 +34,21 @@ const TopBar = ({
 
   return (
     <Row className="align-items-center justify-content-between g-3 mb-4">
-      <Col xs={12} md="auto">
-        <h2 className="fw-bold mb-0 fs-5 text-lowercase">{monthYear}</h2>
-        <small className="text-muted-custom text-lowercase">{fullDate}</small>
+      <Col xs={12} md="auto" className="d-flex align-items-center gap-3">
+        <Button
+          type="button"
+          variant="light"
+          size="sm"
+          onClick={onToggleSidebar}
+          className="theme-toggle-btn rounded-circle border-0"
+          title="Apri / chiudi menu laterale"
+        >
+          <FiMenu size={17} />
+        </Button>
+        <div>
+          <h2 className="fw-bold mb-0 fs-5 text-lowercase">{monthYear}</h2>
+          <small className="text-muted-custom text-lowercase">{fullDate}</small>
+        </div>
       </Col>
 
       <Col xs={12} md="auto">
@@ -67,6 +77,7 @@ const TopBar = ({
         </Form>
       </Col>
 
+      {/* Pillole città senza il + */}
       <Col xs={12} md="auto" className="d-flex align-items-center flex-wrap gap-1">
         {savedCities.map((item) => {
           const cityLabel = typeof item === 'string' ? item : item.label;
@@ -87,17 +98,9 @@ const TopBar = ({
             </Button>
           );
         })}
-        <Button
-          variant="light"
-          size="sm"
-          onClick={onAddCity}
-          title="Aggiungi città corrente"
-          className="city-pill add-pill rounded-circle border-0"
-        >
-          <FiPlus size={14} />
-        </Button>
       </Col>
 
+      {/* Switch °C / °F */}
       <Col xs={12} md="auto" className="d-flex align-items-center gap-2">
         <ButtonGroup size="sm" className="unit-switch p-1 rounded-pill">
           <Button
@@ -119,16 +122,6 @@ const TopBar = ({
             °F
           </Button>
         </ButtonGroup>
-
-        <Button
-          variant="light"
-          size="sm"
-          onClick={onToggleDarkMode}
-          className="theme-toggle-btn rounded-circle border-0"
-          aria-label="Cambia tema"
-        >
-          {darkMode ? <FiSun size={15} /> : <FiMoon size={15} />}
-        </Button>
       </Col>
     </Row>
   );

@@ -14,7 +14,7 @@ const DEFAULT_CITIES = [
   { label: 'Napoli', query: 'Napoli,IT' }
 ];
 
-const Dashboard = () => {
+const Dashboard = ({ onToggleSidebar, onCityChange }) => {
   const { cityName } = useParams();
   const navigate = useNavigate();
 
@@ -26,7 +26,6 @@ const Dashboard = () => {
       if (!saved) return DEFAULT_CITIES;
       const parsed = JSON.parse(saved);
       if (!Array.isArray(parsed)) return DEFAULT_CITIES;
-      // Converte eventuali stringhe residue nel formato { label, query }
       return parsed.map((item) =>
         typeof item === 'string'
           ? {
@@ -55,6 +54,7 @@ const Dashboard = () => {
   const handleSelectCity = (cityItem) => {
     const label = typeof cityItem === 'string' ? cityItem : cityItem?.label;
     if (label) {
+      if (onCityChange) onCityChange(label);
       navigate(`/meteo/${encodeURIComponent(label)}`);
     }
   };
@@ -176,61 +176,56 @@ const Dashboard = () => {
     );
 
   return (
-    <div
-      className={`weather-dashboard-wrapper ${darkMode ? 'theme-dark' : ''}`}
-    >
-      <Container fluid className="weather-card-shell p-0">
-        <Row className="g-0">
-          <Col lg={8} className="left-panel p-4">
-            <TopBar
+    <Row className={`g-0 h-100 ${darkMode ? 'theme-dark' : ''}`}>
+      <Col lg={8} className="left-panel p-4">
+        <TopBar
+          currentWeather={currentWeather}
+          displayCityName={normalizedName}
+          savedCities={savedCities}
+          onSelectCity={handleSelectCity}
+          onAddCity={handleAddCity}
+          unit={unit}
+          onChangeUnit={setUnit}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode(!darkMode)}
+          onToggleSidebar={onToggleSidebar}
+        />
+
+        {isLoading && (
+          <div className="text-center py-5">
+            <Spinner animation="border" role="status">
+              <span className="visually-hidden">Caricamento...</span>
+            </Spinner>
+          </div>
+        )}
+
+        {errore && <Alert variant="warning">{errore}</Alert>}
+
+        {!isLoading && !errore && currentWeather && (
+          <>
+            <MetricCards
               currentWeather={currentWeather}
-              displayCityName={normalizedName}
-              savedCities={savedCities}
-              onSelectCity={handleSelectCity}
-              onAddCity={handleAddCity}
+              rainProbability={rainProbability}
               unit={unit}
-              onChangeUnit={setUnit}
-              darkMode={darkMode}
-              onToggleDarkMode={() => setDarkMode(!darkMode)}
             />
+            <TemperatureChart forecastList={forecastList} unit={unit} />
+          </>
+        )}
+      </Col>
 
-            {isLoading && (
-              <div className="text-center py-5">
-                <Spinner animation="border" role="status">
-                  <span className="visually-hidden">Caricamento...</span>
-                </Spinner>
-              </div>
-            )}
-
-            {errore && <Alert variant="warning">{errore}</Alert>}
-
-            {!isLoading && !errore && currentWeather && (
-              <>
-                <MetricCards
-                  currentWeather={currentWeather}
-                  rainProbability={rainProbability}
-                  unit={unit}
-                />
-                <TemperatureChart forecastList={forecastList} unit={unit} />
-              </>
-            )}
-          </Col>
-
-          <Col lg={4} className="right-panel p-4">
-            {!isLoading && !errore && currentWeather && (
-              <WeatherSidebar
-                currentWeather={currentWeather}
-                displayCityName={normalizedName}
-                forecastList={forecastList}
-                unit={unit}
-                isFavorite={isFavorite}
-                onToggleFavorite={handleToggleFavorite}
-              />
-            )}
-          </Col>
-        </Row>
-      </Container>
-    </div>
+      <Col lg={4} className="right-panel p-4">
+        {!isLoading && !errore && currentWeather && (
+          <WeatherSidebar
+            currentWeather={currentWeather}
+            displayCityName={normalizedName}
+            forecastList={forecastList}
+            unit={unit}
+            isFavorite={isFavorite}
+            onToggleFavorite={handleToggleFavorite}
+          />
+        )}
+      </Col>
+    </Row>
   );
 };
 
