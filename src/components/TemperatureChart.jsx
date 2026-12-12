@@ -1,67 +1,195 @@
-const TemperatureChart = ({ points, unit }) => {
-  if (!points || points.length < 2) return null
+import { useState } from 'react';
+import { Card } from 'react-bootstrap';
 
-  const width = 600
-  const height = 160
-  const padX = 35
-  const padY = 25
+const TemperatureChart = ({ forecastList, unit }) => {
+  const [activePointIndex, setActivePointIndex] = useState(1);
+  const tempSymbol = unit === 'metric' ? '°C' : '°F';
 
-  const temps = points.map((p) => Math.round(p.main.temp))
-  const minT = Math.min(...temps) - 3
-  const maxT = Math.max(...temps) + 3
-  const range = maxT - minT || 1
+  const dailyPoints = forecastList
+    .filter((item) => item.dt_txt.includes('15:00:00'))
+    .slice(0, 5)
+    .map((item) => {
+      const d = new Date(item.dt * 1000);
+      return {
+        label: d.toLocaleDateString('it-IT', {
+          day: '2-digit',
+          month: '2-digit'
+        }),
+        hour: '15:00',
+        temp: Number(item.main.temp.toFixed(1)),
+        desc:
+          item.weather[0].description.charAt(0).toUpperCase() +
+          item.weather[0].description.slice(1)
+      };
+    });
 
-  const coords = points.map((p, index) => {
-    const x = padX + (index * (width - padX * 2)) / (points.length - 1)
-    const y = height - padY - ((Math.round(p.main.temp) - minT) / range) * (height - padY * 2)
-    const dateObj = new Date(p.dt * 1000)
-    const label = dateObj.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })
-    return { x, y, temp: Math.round(p.main.temp), label }
-  })
+  const svgWidth = 620;
+  const svgHeight = 145;
+  const padLeft = 28;
+  const padRight = 16;
+  const padTop = 14;
+  const padBottom = 22;
+  const maxTemp = unit === 'metric' ? 16 : 95;
 
-  // Costruzione curva morbida
-  const linePath = coords.reduce((acc, point, i, arr) => {
-    if (i === 0) return `M ${point.x} ${point.y}`
-    const prev = arr[i - 1]
-    const cx = (prev.x + point.x) / 2
-    return `${acc} C ${cx} ${prev.y}, ${cx} ${point.y}, ${point.x} ${point.y}`
-  }, '')
+  const chartCoords = dailyPoints.map((pt, idx) => {
+    const stepX =
+      dailyPoints.length > 1
+        ? (svgWidth - padLeft - padRight) / (dailyPoints.length - 1)
+        : 0;
+    const x = padLeft + idx * stepX;
+    const ratio = Math.min(Math.max(pt.temp / maxTemp, 0), 1);
+    const y = svgHeight - padBottom - ratio * (svgHeight - padTop - padBottom);
+    const leftPercent = (x / svgWidth) * 100;
+    const topPercent = (y / svgHeight) * 100;
+    return { ...pt, x, y, leftPercent, topPercent, stepX };
+  });
 
-  const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${height - padY} L ${coords[0].x} ${
-    height - padY
-  } Z`
+  const linePath = chartCoords
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+    .join(' ');
+
+  const areaPath =
+    chartCoords.length > 0
+      ? `${linePath} L ${chartCoords[chartCoords.length - 1].x} ${
+          svgHeight - padBottom
+        } L ${chartCoords[0].x} ${svgHeight - padBottom} Z`
+      : '';
+
+  const activePoint = chartCoords[activePointIndex];
+  const yTicks = unit === 'metric' ? [0, 4, 8, 12, 16] : [0, 25, 50, 75, 95];
 
   return (
-    <section className="chart-card p-4">
-      <h2 className="h6 fw-semibold mb-3">
-        Temperature intorno alle 15:00 nei prossimi giorni
-      </h2>
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-100" style={{ maxHeight: '190px' }}>
-        <defs>
-          <linearGradient id="tempGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#14b8a6" stopOpacity="0.03" />
-          </linearGradient>
-        </defs>
+    <Card className="chart-box border-0">
+      <Card.Body className="p-3">
+        <Card.Title as="p" className="fw-semibold small mb-2">
+          Temperature intorno alle 15:04 nei prossimi giorni
+        </Card.Title>
+        <div className="chart-svg-container">
+          <svg
+            viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+            className="w-100 overflow-visible"
+          >
+            <defs>
+              <linearGradient id="tempAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#1ca397" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#1ca397" stopOpacity="0.06" />
+              </linearGradient>
+            </defs>
 
-        <path d={areaPath} fill="url(#tempGradient)" />
-        <path d={linePath} fill="none" stroke="#0d9488" strokeWidth="3.5" strokeLinecap="round" />
+            {yTicks.map((val) => {
+              const yPos =
+                svgHeight -
+                padBottom -
+                (val / maxTemp) * (svgHeight - padTop - padBottom);
+              return (
+                <g key={val}>
+                  <text x="0" y={yPos + 3} fontSize="9" fill="#8c837a">
+                    {val}°
+                  </text>
+                  <line
+                    x1={padLeft}
+                    y1={yPos}
+                    x2={svgWidth - padRight}
+                    y2={yPos}
+                    stroke="rgba(0,0,0,0.06)"
+                  />
+                </g>
+              );
+            })}
 
-        {coords.map((c, idx) => (
-          <g key={idx}>
-            <circle cx={c.x} cy={c.y} r="4.5" fill="#0d9488" />
-            <text x={c.x} y={c.y - 10} textAnchor="middle" fontSize="11" fill="currentColor" fontWeight="600">
-              {c.temp}
-              {unit}
-            </text>
-            <text x={c.x} y={height - 5} textAnchor="middle" fontSize="11" fill="currentColor" opacity="0.7">
-              {c.label}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </section>
-  )
-}
+            {areaPath && <path d={areaPath} fill="url(#tempAreaGrad)" />}
+            {linePath && (
+              <path
+                d={linePath}
+                fill="none"
+                stroke="#169388"
+                strokeWidth="2.5"
+              />
+            )}
 
-export default TemperatureChart
+            {/* Linea verticale guida sul punto attivo */}
+            {activePoint && (
+              <line
+                x1={activePoint.x}
+                y1={activePoint.y}
+                x2={activePoint.x}
+                y2={svgHeight - padBottom}
+                stroke="#169388"
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+            )}
+
+            {/* Etichette, cerchietti e fasce hover larghe per movimento fluido */}
+            {chartCoords.map((pt, idx) => {
+              const hitWidth = pt.stepX || 80;
+              return (
+                <g
+                  key={pt.label}
+                  style={{ cursor: 'pointer' }}
+                  onMouseEnter={() => setActivePointIndex(idx)}
+                  onMouseMove={() => setActivePointIndex(idx)}
+                  onClick={() => setActivePointIndex(idx)}
+                >
+                  <text
+                    x={pt.x}
+                    y={svgHeight - 4}
+                    textAnchor="middle"
+                    fontSize="9.5"
+                    fill={activePointIndex === idx ? '#1f1c1a' : '#6e655f'}
+                    fontWeight={activePointIndex === idx ? '700' : '400'}
+                  >
+                    {pt.label}
+                  </text>
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={activePointIndex === idx ? 5 : 3.2}
+                    fill={activePointIndex === idx ? '#169388' : '#ffffff'}
+                    stroke="#169388"
+                    strokeWidth="2"
+                  />
+                  {/* Area invisibile larga per intercettare subito il passaggio del mouse */}
+                  <rect
+                    x={pt.x - hitWidth / 2}
+                    y={0}
+                    width={hitWidth}
+                    height={svgHeight}
+                    fill="transparent"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {activePoint && (
+            <div
+              className="chart-tooltip shadow-sm"
+              style={{
+                left: `${
+                  activePointIndex >= chartCoords.length - 1
+                    ? activePoint.leftPercent - 16
+                    : activePoint.leftPercent + 11
+                }%`,
+                top: `${Math.min(Math.max(activePoint.topPercent + 8, 22), 55)}%`
+              }}
+            >
+              <div
+                className="fw-semibold text-muted-custom"
+                style={{ fontSize: '0.7rem' }}
+              >
+                {activePoint.label} • {activePoint.hour}
+              </div>
+              <div className="fw-bold" style={{ fontSize: '0.78rem' }}>
+                ☁️ {activePoint.temp} {tempSymbol} •{' '}
+                <span className="fw-normal">{activePoint.desc}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </Card.Body>
+    </Card>
+  );
+};
+
+export default TemperatureChart;

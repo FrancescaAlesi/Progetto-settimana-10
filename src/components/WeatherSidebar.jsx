@@ -1,157 +1,158 @@
-import { Row, Col } from 'react-bootstrap'
+import { Row, Col, Card, Button } from 'react-bootstrap';
 import {
-  WiSunrise,
-  WiSunset,
-  WiDaySunny,
-  WiCloudy,
-  WiRain,
-  WiSnow,
-  WiThunderstorm,
-  WiFog,
-} from 'react-icons/wi'
-import { FiHeart } from 'react-icons/fi'
+  FiHeart,
+  FiCloud,
+  FiSunrise,
+  FiSunset
+} from 'react-icons/fi';
 
-const regionNames = new Intl.DisplayNames(['it'], { type: 'region' })
+const WeatherSidebar = ({
+  currentWeather,
+  displayCityName,
+  forecastList,
+  unit,
+  isFavorite,
+  onToggleFavorite
+}) => {
+  const tempSymbol = unit === 'metric' ? '°C' : '°F';
+  const currentTime = new Date().toLocaleTimeString('it-IT', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
 
-const WeatherSidebar = ({ weather, nextHourly, tempUnit, isLoading }) => {
-  if (!weather) return null
+  const formatTimeFromUnix = (unix, timezoneOffset = 0) => {
+    const date = new Date((unix + timezoneOffset) * 1000);
+    return date.toUTCString().slice(17, 22);
+  };
 
-  const nowUnix = Math.floor(Date.now() / 1000)
-
-  const formatCityTime = (unixTimestamp, timezoneOffset) => {
-    const date = new Date((unixTimestamp + timezoneOffset) * 1000)
-    return date.toLocaleTimeString('it-IT', {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'UTC',
-    })
-  }
-
-  const getRelativeHours = (targetUnix, currentUnix) => {
-    const diffHours = Math.round((targetUnix - currentUnix) / 3600)
-    if (diffHours === 0) return 'adesso'
-    return diffHours > 0 ? `tra ${diffHours} ore` : `${Math.abs(diffHours)} ore fa`
-  }
-
-  const renderWeatherIcon = (mainCondition, size = 48) => {
-    switch (mainCondition) {
-      case 'Clear':
-        return <WiDaySunny size={size} />
-      case 'Clouds':
-        return <WiCloudy size={size} />
-      case 'Rain':
-      case 'Drizzle':
-        return <WiRain size={size} />
-      case 'Snow':
-        return <WiSnow size={size} />
-      case 'Thunderstorm':
-        return <WiThunderstorm size={size} />
-      default:
-        return <WiFog size={size} />
-    }
-  }
-
-  const fullCountryName = weather.sys?.country
-    ? regionNames.of(weather.sys.country)
-    : ''
-
-  const displayCityName =
-    weather.name === 'Rome' && weather.sys?.country === 'IT' ? 'Roma' : weather.name
+  const getRelativeHoursText = (unix) => {
+    const diffHours = Math.round((unix * 1000 - Date.now()) / (1000 * 60 * 60));
+    if (diffHours === 0) return 'adesso';
+    if (diffHours < 0) return `${Math.abs(diffHours)} ore fa`;
+    return `tra ${diffHours} ore`;
+  };
 
   return (
-    <Col
-      lg={4}
-      className={`sidebar-panel p-4 p-xl-5 d-flex flex-column justify-content-between ${
-        isLoading ? 'opacity-75' : ''
-      }`}
-    >
+    <div className="d-flex flex-column justify-content-between h-100">
       <div>
-        {/* Intestazione Città + Cuoricino + Ora */}
         <div className="d-flex justify-content-between align-items-start mb-4">
           <div>
             <div className="d-flex align-items-center gap-2">
-              <h2 className="h1 fw-bold mb-0">{displayCityName}</h2>
-              <FiHeart size={20} className="opacity-50" />
+              <h1 className="h3 fw-bold mb-0">
+                {displayCityName || currentWeather.name}
+              </h1>
+              <Button
+                variant="link"
+                onClick={onToggleFavorite}
+                className="p-0 text-reset"
+                aria-label="Aggiungi ai preferiti"
+              >
+                <FiHeart
+                  size={18}
+                  fill={isFavorite ? '#e05353' : 'none'}
+                  color={isFavorite ? '#e05353' : 'currentColor'}
+                />
+              </Button>
             </div>
-            <span className="fs-4 opacity-50">{fullCountryName}</span>
+            <span className="text-muted-custom">
+              {currentWeather.sys.country === 'IT'
+                ? 'Italia'
+                : currentWeather.sys.country}
+            </span>
           </div>
-          <span className="fs-3 fw-semibold">
-            {formatCityTime(nowUnix, weather.timezone)}
-          </span>
+          <span className="fs-5 fw-semibold">{currentTime}</span>
         </div>
 
-        {/* Temperatura Principale + Nuvola più grande */}
-        <div className="position-relative my-4 pb-4 border-bottom border-secondary-subtle">
-          <div className="position-relative" style={{ zIndex: 2 }}>
-            <div className="display-3 fw-bold">
-              {Math.round(weather.main.temp)} {tempUnit}
+        <div className="d-flex align-items-center justify-content-between my-4">
+          <div>
+            <div className="display-5 fw-bold">
+              {Math.round(currentWeather.main.temp)} {tempSymbol}
             </div>
-            <p className="mb-0 text-capitalize fs-5 opacity-75">
-              {weather.weather[0]?.description}
-            </p>
+            <div className="text-muted-custom">
+              {currentWeather.weather[0].description}
+            </div>
           </div>
-
-          <div className="sidebar-weather-icon">
-            {renderWeatherIcon(weather.weather[0]?.main, 240)}
+          <div className="hero-weather-icon">
+            <div className="hero-sun-glow" />
+            <div className="hero-cloud-shape" />
           </div>
         </div>
 
-        {/* Alba e Tramonto */}
-        <div className="mb-4">
-          <h3 className="h5 fw-semibold mb-3">Alba e tramonto</h3>
-
-          <div className="sun-card d-flex align-items-center justify-content-between p-3 mb-3">
-            <div className="d-flex align-items-center gap-3">
-              <WiSunrise size={38} />
-              <div>
-                <small className="d-block opacity-75">Alba</small>
-                <strong className="fs-5">
-                  {formatCityTime(weather.sys.sunrise, weather.timezone)}
-                </strong>
+        <h3 className="h6 fw-semibold mb-3">Alba e tramonto</h3>
+        <div className="d-flex flex-column gap-2 mb-4">
+          <Card className="sun-card border-0">
+            <Card.Body className="d-flex align-items-center justify-content-between p-3">
+              <div className="d-flex align-items-center gap-3">
+                <FiSunrise size={24} />
+                <div>
+                  <small className="text-muted-custom d-block">Alba</small>
+                  <span className="fw-bold fs-5">
+                    {formatTimeFromUnix(
+                      currentWeather.sys.sunrise,
+                      currentWeather.timezone
+                    )}
+                  </span>
+                </div>
               </div>
-            </div>
-            <small className="opacity-75">
-              {getRelativeHours(weather.sys.sunrise, nowUnix)}
-            </small>
-          </div>
+              <small className="text-muted-custom">
+                {getRelativeHoursText(currentWeather.sys.sunrise)}
+              </small>
+            </Card.Body>
+          </Card>
 
-          <div className="sun-card d-flex align-items-center justify-content-between p-3">
-            <div className="d-flex align-items-center gap-3">
-              <WiSunset size={38} />
-              <div>
-                <small className="d-block opacity-75">Tramonto</small>
-                <strong className="fs-5">
-                  {formatCityTime(weather.sys.sunset, weather.timezone)}
-                </strong>
+          <Card className="sun-card border-0">
+            <Card.Body className="d-flex align-items-center justify-content-between p-3">
+              <div className="d-flex align-items-center gap-3">
+                <FiSunset size={24} />
+                <div>
+                  <small className="text-muted-custom d-block">Tramonto</small>
+                  <span className="fw-bold fs-5">
+                    {formatTimeFromUnix(
+                      currentWeather.sys.sunset,
+                      currentWeather.timezone
+                    )}
+                  </span>
+                </div>
               </div>
-            </div>
-            <small className="opacity-75">
-              {getRelativeHours(weather.sys.sunset, nowUnix)}
-            </small>
-          </div>
+              <small className="text-muted-custom">
+                {getRelativeHoursText(currentWeather.sys.sunset)}
+              </small>
+            </Card.Body>
+          </Card>
         </div>
       </div>
 
-      {/* Previsioni Orarie in basso */}
       <div>
         <h3 className="h6 fw-semibold mb-3">Previsioni orarie</h3>
         <Row className="g-2">
-          {nextHourly.map((slot) => {
-            const hourLabel = slot.dt_txt.split(' ')[1].slice(0, 5)
+          {forecastList.slice(0, 4).map((slot) => {
+            const hourStr = new Date(slot.dt * 1000).toLocaleTimeString(
+              'it-IT',
+              {
+                hour: '2-digit',
+                minute: '2-digit'
+              }
+            );
             return (
               <Col xs={3} key={slot.dt}>
-                <div className="hourly-mini-card text-center p-2">
-                  <small className="d-block opacity-75 mb-1">{hourLabel}</small>
-                  <div className="my-1">{renderWeatherIcon(slot.weather[0]?.main, 28)}</div>
-                  <strong className="d-block small">{Math.round(slot.main.temp)}°</strong>
-                </div>
+                <Card className="hourly-card border-0 text-center">
+                  <Card.Body className="py-2 px-1">
+                    <small className="text-muted-custom d-block">
+                      {hourStr}
+                    </small>
+                    <div className="fw-bold small mt-1">
+                      <FiCloud className="me-1" />
+                      {Math.round(slot.main.temp)}°
+                    </div>
+                  </Card.Body>
+                </Card>
               </Col>
-            )
+            );
           })}
         </Row>
       </div>
-    </Col>
-  )
-}
+    </div>
+  );
+};
 
-export default WeatherSidebar
+export default WeatherSidebar;

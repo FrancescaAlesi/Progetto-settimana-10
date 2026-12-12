@@ -1,179 +1,237 @@
-import { useState, useEffect } from 'react'
-import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap'
-import { WiStrongWind, WiRaindrop, WiThermometer, WiHumidity } from 'react-icons/wi'
-import SearchBar from '../components/SearchBar'
-import MetricCard from '../components/MetricCard'
-import TemperatureChart from '../components/TemperatureChart'
-import WeatherSidebar from '../components/WeatherSidebar'
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router';
+import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap';
+import { buildWeatherUrl } from '../config';
+import TopBar from '../components/TopBar';
+import MetricCards from '../components/MetricCards';
+import TemperatureChart from '../components/TemperatureChart';
+import WeatherSidebar from '../components/WeatherSidebar';
 
-const API_KEY = import.meta.env.VITE_OWM_KEY
+const DEFAULT_CITIES = [
+  { label: 'Genova', query: 'Genova,IT' },
+  { label: 'Milano', query: 'Milano,IT' },
+  { label: 'Roma', query: 'Roma,IT' },
+  { label: 'Napoli', query: 'Napoli,IT' }
+];
 
 const Dashboard = () => {
-  const [city, setCity] = useState('Genova')
-  const [weather, setWeather] = useState(null)
-  const [forecast, setForecast] = useState([])
-  const [unit, setUnit] = useState('metric')
-  const [darkMode, setDarkMode] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const { cityName } = useParams();
+  const navigate = useNavigate();
+
+  const activeCity = cityName || 'Genova';
+
+  const [savedCities, setSavedCities] = useState(() => {
+    try {
+      const saved = localStorage.getItem('weather_cities_v2');
+      if (!saved) return DEFAULT_CITIES;
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return DEFAULT_CITIES;
+      // Converte eventuali stringhe residue nel formato { label, query }
+      return parsed.map((item) =>
+        typeof item === 'string'
+          ? {
+              label: item,
+              query: item.toLowerCase() === 'roma' ? 'Roma,IT' : item
+            }
+          : item
+      );
+    } catch {
+      return DEFAULT_CITIES;
+    }
+  });
+
+  const [unit, setUnit] = useState('metric');
+  const [darkMode, setDarkMode] = useState(false);
+
+  const [currentWeather, setCurrentWeather] = useState(null);
+  const [forecastList, setForecastList] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errore, setErrore] = useState(null);
 
   useEffect(() => {
-    const controller = new AbortController()
+    localStorage.setItem('weather_cities_v2', JSON.stringify(savedCities));
+  }, [savedCities]);
+
+  const handleSelectCity = (cityItem) => {
+    const label = typeof cityItem === 'string' ? cityItem : cityItem?.label;
+    if (label) {
+      navigate(`/meteo/${encodeURIComponent(label)}`);
+    }
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const matchedSaved = savedCities.find(
+      (c) => c?.label?.toLowerCase() === activeCity.toLowerCase()
+    );
+    const apiQuery =
+      matchedSaved?.query ||
+      (activeCity.toLowerCase() === 'roma' ? 'Roma,IT' : activeCity);
 
     const fetchWeatherData = async () => {
-      setIsLoading(true)
-      setError(null)
-
+      setIsLoading(true);
+      setErrore(null);
       try {
-        const baseParams = `q=${encodeURIComponent(city)}&units=${unit}&lang=it&appid=${API_KEY}`
+        const currentUrl = buildWeatherUrl('weather', {
+          q: apiQuery,
+          units: unit
+        });
+        const forecastUrl = buildWeatherUrl('forecast', {
+          q: apiQuery,
+          units: unit
+        });
 
-        // Chiamate in parallelo per dimezzare i tempi di caricamento
-        const [currentRes, forecastRes] = await Promise.all([
-          fetch(`https://api.openweathermap.org/data/2.5/weather?${baseParams}`, {
-            signal: controller.signal,
-          }),
-          fetch(`https://api.openweathermap.org/data/2.5/forecast?${baseParams}`, {
-            signal: controller.signal,
-          }),
-        ])
+        const [resCurrent, resForecast] = await Promise.all([
+          fetch(currentUrl, { signal: controller.signal }),
+          fetch(forecastUrl, { signal: controller.signal })
+        ]);
 
-        if (!currentRes.ok) {
-          if (currentRes.status === 404) {
-            throw new Error(`Città "${city}" non trovata, riprova.`)
-          }
-          throw new Error('Errore nel recupero dei dati meteo.')
+        if (!resCurrent.ok || !resForecast.ok) {
+          throw new Error(`Città "${activeCity}" non trovata o errore di rete.`);
         }
 
-        if (!forecastRes.ok) {
-          throw new Error('Errore nel recupero delle previsioni.')
-        }
+        const dataCurrent = await resCurrent.json();
+        const dataForecast = await resForecast.json();
 
-        const [currentData, forecastData] = await Promise.all([
-          currentRes.json(),
-          forecastRes.json(),
-        ])
-
-        setWeather(currentData)
-        setForecast(forecastData.list || [])
+        setCurrentWeather(dataCurrent);
+        setForecastList(dataForecast.list || []);
       } catch (err) {
         if (err.name !== 'AbortError') {
-          setError(err.message)
+          setErrore(err.message);
         }
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
+    };
+
+    fetchWeatherData();
+    return () => controller.abort();
+  }, [activeCity, unit, savedCities]);
+
+  const handleAddCity = () => {
+    if (!currentWeather?.name) return;
+    const displayName =
+      currentWeather.name === 'Rome' && currentWeather.sys.country === 'IT'
+        ? 'Roma'
+        : currentWeather.name;
+
+    const exists = savedCities.some(
+      (c) => c?.label?.toLowerCase() === displayName.toLowerCase()
+    );
+    if (!exists) {
+      setSavedCities([
+        ...savedCities,
+        {
+          label: displayName,
+          query: `${currentWeather.name},${currentWeather.sys.country}`
+        }
+      ]);
     }
+  };
 
-    fetchWeatherData()
-    return () => controller.abort()
-  }, [city, unit])
+  const handleToggleFavorite = () => {
+    if (!currentWeather?.name) return;
+    const displayName =
+      currentWeather.name === 'Rome' && currentWeather.sys.country === 'IT'
+        ? 'Roma'
+        : currentWeather.name;
 
-  const dailyChartPoints = forecast.filter((item) => item.dt_txt.includes('15:00:00')).slice(0, 5)
-  const nextHourly = forecast.slice(0, 4)
+    const exists = savedCities.some(
+      (c) => c?.label?.toLowerCase() === displayName.toLowerCase()
+    );
 
-  const tempUnit = unit === 'metric' ? '°C' : '°F'
-  const speedUnit = unit === 'metric' ? 'km/h' : 'mph'
-  const windSpeed = weather
-    ? unit === 'metric'
-      ? (weather.wind.speed * 3.6).toFixed(1)
-      : weather.wind.speed.toFixed(1)
-    : 0
-  const rainProb = forecast[0] ? Math.round((forecast[0].pop || 0) * 100) : 0
+    if (exists) {
+      if (savedCities.length > 1) {
+        setSavedCities(
+          savedCities.filter(
+            (c) => c?.label?.toLowerCase() !== displayName.toLowerCase()
+          )
+        );
+      }
+    } else {
+      setSavedCities([
+        ...savedCities,
+        {
+          label: displayName,
+          query: `${currentWeather.name},${currentWeather.sys.country}`
+        }
+      ]);
+    }
+  };
+
+  const rainProbability = forecastList[0]?.pop
+    ? (forecastList[0].pop * 100).toFixed(1)
+    : '0.0';
+
+  const normalizedName =
+    currentWeather?.name === 'Rome' && currentWeather?.sys?.country === 'IT'
+      ? 'Roma'
+      : currentWeather?.name;
+
+  const isFavorite =
+    currentWeather &&
+    savedCities.some(
+      (c) => c?.label?.toLowerCase() === normalizedName?.toLowerCase()
+    );
 
   return (
-    <div className={`dashboard-wrapper ${darkMode ? 'theme-dark' : 'theme-light'}`}>
-      <Container fluid className="p-0">
-        <Row className="g-0 min-vh-100">
-          <Col lg={8} className="p-4 p-xl-5 d-flex flex-column justify-content-between">
-            <div>
-              <SearchBar
-                selectedCity={city}
-                currentCity={weather?.name}
-                country={weather?.sys?.country}
-                onSearchCity={setCity}
-                unit={unit}
-                onChangeUnit={setUnit}
-                darkMode={darkMode}
-                onToggleTheme={() => setDarkMode((prev) => !prev)}
-                isLoading={isLoading}
-              />
+    <div
+      className={`weather-dashboard-wrapper ${darkMode ? 'theme-dark' : ''}`}
+    >
+      <Container fluid className="weather-card-shell p-0">
+        <Row className="g-0">
+          <Col lg={8} className="left-panel p-4">
+            <TopBar
+              currentWeather={currentWeather}
+              displayCityName={normalizedName}
+              savedCities={savedCities}
+              onSelectCity={handleSelectCity}
+              onAddCity={handleAddCity}
+              unit={unit}
+              onChangeUnit={setUnit}
+              darkMode={darkMode}
+              onToggleDarkMode={() => setDarkMode(!darkMode)}
+            />
 
-              {error && (
-                <Alert variant="warning" dismissible onClose={() => setError(null)} className="rounded-4">
-                  {error}
-                </Alert>
-              )}
+            {isLoading && (
+              <div className="text-center py-5">
+                <Spinner animation="border" role="status">
+                  <span className="visually-hidden">Caricamento...</span>
+                </Spinner>
+              </div>
+            )}
 
-              {isLoading && !weather ? (
-                <div className="text-center py-5 my-auto">
-                  <Spinner animation="border" role="status">
-                    <span className="visually-hidden">Caricamento...</span>
-                  </Spinner>
-                </div>
-              ) : (
-                weather && (
-                  <div
-                    className={`d-flex flex-column flex-grow-1 justify-content-evenly pt-3 ${
-                      isLoading ? 'opacity-50' : ''
-                    }`}
-                  >
-                    <Row className="g-4 mb-4">
-                      <Col md={6}>
-                        <MetricCard
-                          icon={<WiStrongWind size={46} />}
-                          label="Vento"
-                          value={`${windSpeed} ${speedUnit}`}
-                          badge={`Direzione ${weather.wind.deg}°`}
-                        />
-                      </Col>
+            {errore && <Alert variant="warning">{errore}</Alert>}
 
-                      <Col md={6}>
-                        <MetricCard
-                          icon={<WiRaindrop size={46} />}
-                          label="Probabilità di pioggia"
-                          value={`${rainProb}.0 %`}
-                          badge="Prossime 3h"
-                        />
-                      </Col>
-
-                      <Col md={6}>
-                        <MetricCard
-                          icon={<WiThermometer size={46} />}
-                          label="Temperatura percepita"
-                          value={`${weather.main.feels_like.toFixed(1)} ${tempUnit}`}
-                          badge={`Min ${Math.round(weather.main.temp_min)}° / Max ${Math.round(
-                            weather.main.temp_max
-                          )}°`}
-                        />
-                      </Col>
-
-                      <Col md={6}>
-                        <MetricCard
-                          icon={<WiHumidity size={46} />}
-                          label="Umidità"
-                          value={`${weather.main.humidity}.0 %`}
-                          badge={`${weather.main.pressure} hPa`}
-                        />
-                      </Col>
-                    </Row>
-
-                    <TemperatureChart points={dailyChartPoints} unit={tempUnit} />
-                  </div>
-                )
-              )}
-            </div>
+            {!isLoading && !errore && currentWeather && (
+              <>
+                <MetricCards
+                  currentWeather={currentWeather}
+                  rainProbability={rainProbability}
+                  unit={unit}
+                />
+                <TemperatureChart forecastList={forecastList} unit={unit} />
+              </>
+            )}
           </Col>
 
-          <WeatherSidebar
-            weather={weather}
-            nextHourly={nextHourly}
-            tempUnit={tempUnit}
-            isLoading={isLoading}
-          />
+          <Col lg={4} className="right-panel p-4">
+            {!isLoading && !errore && currentWeather && (
+              <WeatherSidebar
+                currentWeather={currentWeather}
+                displayCityName={normalizedName}
+                forecastList={forecastList}
+                unit={unit}
+                isFavorite={isFavorite}
+                onToggleFavorite={handleToggleFavorite}
+              />
+            )}
+          </Col>
         </Row>
       </Container>
     </div>
-  )
-}
+  );
+};
 
-export default Dashboard
+export default Dashboard;
