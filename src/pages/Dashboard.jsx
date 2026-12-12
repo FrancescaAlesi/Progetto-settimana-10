@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap';
 import { buildWeatherUrl } from '../config';
+import SunSpinner from '../components/SunSpinner';
 import TopBar from '../components/TopBar';
 import MetricCards from '../components/MetricCards';
 import TemperatureChart from '../components/TemperatureChart';
@@ -191,13 +192,7 @@ const Dashboard = ({ onToggleSidebar, onCityChange }) => {
           onToggleSidebar={onToggleSidebar}
         />
 
-        {isLoading && (
-          <div className="text-center py-5">
-            <Spinner animation="border" role="status">
-              <span className="visually-hidden">Caricamento...</span>
-            </Spinner>
-          </div>
-        )}
+        {isLoading && <SunSpinner />}
 
         {errore && <Alert variant="warning">{errore}</Alert>}
 

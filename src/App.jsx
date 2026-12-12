@@ -4,6 +4,7 @@ import { Container, Row, Col } from 'react-bootstrap';
 import NavigationSidebar from './components/NavigationSidebar';
 import Dashboard from './pages/Dashboard';
 import Previsioni from './pages/Previsioni';
+import MieCitta from './pages/MieCitta';
 import NotFound from './pages/NotFound';
 import './styles/app.css';
 
@@ -78,6 +79,17 @@ function App() {
           element={
             <Previsioni
               city={selectedCity}
+              onSelectCity={setSelectedCity}
+              isSidebarOpen={isSidebarOpen}
+              onToggleSidebar={toggleSidebar}
+            />
+          }
+        />
+        <Route
+          path="/mie-citta"
+          element={
+            <MieCitta
+              selectedCity={selectedCity}
               onSelectCity={setSelectedCity}
               isSidebarOpen={isSidebarOpen}
               onToggleSidebar={toggleSidebar}

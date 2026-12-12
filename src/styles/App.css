@@ -1,19 +1,49 @@
+/* Variabili colori tema chiaro */
+:root {
+  --bg-page: #faf6ef;
+  --bg-shell: #fcf9f3;
+  --bg-card: #f7eee3;
+  --bg-card-active: #f2dec4;
+  --bg-sidebar: #ffffff;
+  --bg-subcard: #fbf6ef;
+  --border-color: #efe4d7;
+  --text-main: #1f1c1a;
+  --text-muted: #786f66;
+  --right-grad: linear-gradient(155deg, #f5e1ca 0%, #edd0b1 100%);
+  --teal: #2b8a84;
+}
+
+/* Variabili tema scuro */
+.theme-dark {
+  --bg-page: #141312;
+  --bg-shell: #1d1b19;
+  --bg-card: #282522;
+  --bg-card-active: #3d342c;
+  --bg-sidebar: #181615;
+  --bg-subcard: #1f1d1b;
+  --border-color: #34302c;
+  --text-main: #f5f0eb;
+  --text-muted: #b5aba2;
+  --right-grad: linear-gradient(155deg, #2d2620 0%, #211c17 100%);
+}
+
 body {
   margin: 0;
-  background-color: #faf6ef;
-  color: #1f1c1a;
+  background-color: var(--bg-page);
+  color: var(--text-main);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
+/* Layout principale */
 .weather-dashboard-wrapper {
   min-height: 100vh;
-  background-color: #faf6ef;
+  background-color: var(--bg-page);
+  color: var(--text-main);
   padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
 }
 
-/* Contenitore principale */
 .weather-card-shell {
   width: 96%;
   max-width: 1580px;
@@ -21,243 +51,174 @@ body {
   border-radius: 26px;
   overflow: hidden;
   box-shadow: 0 22px 55px rgba(133, 98, 62, 0.12);
-  background-color: #fcf9f3;
-  display: flex;
-  flex-direction: column;
-}
-
-.weather-card-shell > .row {
-  flex: 1;
+  background-color: var(--bg-shell);
 }
 
 .left-panel {
-  background-color: #fcf9f3;
+  background-color: var(--bg-shell);
 }
 
 .right-panel {
-  background: linear-gradient(155deg, #f5e1ca 0%, #edd0b1 100%);
-  color: #1f1c1a;
+  background: var(--right-grad);
 }
 
 .text-muted-custom {
-  color: #786f66 !important;
-}
-
-/* Barra laterale unica - Scritte e icone NERE */
-.nav-sidebar {
-  background-color: #ffffff;
+  color: var(--text-muted) !important;
 }
 
 .border-end-custom {
-  border-right: 1px solid #efe4d7;
+  border-right: 1px solid var(--border-color);
 }
 
 .border-top-custom {
-  border-top: 1px solid #efe4d7;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Sidebar unica */
+.nav-sidebar {
+  background-color: var(--bg-sidebar);
+}
+
+.nav-sidebar h2,
+.sidebar-nav-link,
+.sidebar-nav-link svg {
+  color: var(--text-main) !important;
 }
 
 .sidebar-nav-link {
-  --bs-nav-link-color: #1f1c1a;
-  --bs-nav-link-hover-color: #1f1c1a;
-  color: #1f1c1a !important;
   font-weight: 500;
   font-size: 0.92rem;
-  transition: background-color 0.2s ease;
 }
 
-.sidebar-nav-link svg {
-  color: #1f1c1a !important;
-  flex-shrink: 0;
-}
-
-.sidebar-nav-link:hover {
-  background-color: #f7eee3 !important;
-  color: #1f1c1a !important;
+.sidebar-nav-link:hover,
+.sidebar-theme-btn:hover {
+  background-color: var(--bg-card) !important;
 }
 
 .sidebar-nav-link.active {
-  background-color: #f4e4d0 !important;
-  color: #1f1c1a !important;
+  background-color: var(--bg-card-active) !important;
   font-weight: 600;
 }
 
-/* Pulsante tema dentro la barra laterale unica */
 .sidebar-theme-btn {
-  background-color: #f7eee3 !important;
-  color: #1f1c1a !important;
-  font-weight: 500 !important;
+  background-color: var(--bg-card) !important;
+  color: var(--text-main) !important;
   font-size: 0.9rem !important;
-  box-shadow: none !important;
 }
 
-.sidebar-theme-btn:hover {
-  background-color: #f2dec4 !important;
-}
-
-/* Barra di ricerca */
-.search-pill {
-  background-color: #f7eee3;
-  border: 1px solid #efe4d7;
+/* Controlli TopBar */
+.search-pill,
+.unit-switch {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 999px;
+}
+
+.search-pill {
   min-width: 230px;
 }
 
-.search-input-custom {
+.search-input-custom,
+.search-input-custom::placeholder {
   font-size: 0.85rem !important;
   font-weight: 600 !important;
-  color: #1f1c1a !important;
+  color: var(--text-main) !important;
 }
 
-.search-input-custom::placeholder {
-  color: #1f1c1a;
-  opacity: 0.92;
-}
-
-/* Pillole città */
 .city-pill {
-  --bs-btn-bg: transparent;
-  --bs-btn-hover-bg: #f5e6d3;
-  --bs-btn-active-bg: #f2dec4;
-  --bs-btn-color: #1f1c1a;
-  --bs-btn-hover-color: #1f1c1a;
   background-color: transparent !important;
-  color: #1f1c1a !important;
+  color: var(--text-main) !important;
   padding: 0.35rem 0.9rem !important;
   font-size: 0.84rem !important;
   font-weight: 500 !important;
-  box-shadow: none !important;
+}
+
+.city-pill:hover {
+  background-color: var(--bg-card) !important;
 }
 
 .city-pill.active {
-  background-color: #f2dec4 !important;
-  color: #1f1c1a !important;
+  background-color: var(--bg-card-active) !important;
   font-weight: 600 !important;
-}
-
-.add-pill {
-  background-color: #f7eee3 !important;
-  border: 1px solid #efe4d7 !important;
-  width: 30px;
-  height: 30px;
-  padding: 0 !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Switch °C / °F e pulsante menu */
-.unit-switch {
-  background-color: #f7eee3;
-  border: 1px solid #efe4d7;
 }
 
 .unit-btn {
-  --bs-btn-bg: transparent;
-  --bs-btn-color: #786f66;
   background-color: transparent !important;
-  color: #786f66 !important;
+  color: var(--text-muted) !important;
   padding: 0.2rem 0.55rem !important;
   font-size: 0.76rem !important;
   font-weight: 600 !important;
-  box-shadow: none !important;
 }
 
 .unit-btn.active {
-  background-color: #ffffff !important;
-  color: #1f1c1a !important;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06) !important;
+  background-color: var(--bg-sidebar) !important;
+  color: var(--text-main) !important;
 }
 
 .theme-toggle-btn {
-  background-color: #f7eee3 !important;
-  border: 1px solid #efe4d7 !important;
-  color: #1f1c1a !important;
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--text-main) !important;
   width: 32px;
   height: 32px;
   padding: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: none !important;
 }
 
-/* Card Metriche e Box Grafico */
+/* Card unificate (Dashboard, Previsioni, Le Mie Città) */
 .metric-box,
-.chart-box {
-  --bs-card-bg: #f7eee3;
-  background-color: #f7eee3 !important;
-  border: 1px solid #efe4d7 !important;
+.chart-box,
+.forecast-day-card,
+.favorite-city-card {
+  --bs-card-bg: var(--bg-card);
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
   border-radius: 18px !important;
+  color: var(--text-main) !important;
   box-shadow: none !important;
-  color: #1f1c1a;
 }
 
-.metric-icon {
-  color: #141923;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Card dei 5 giorni in /previsioni (sfondo sabbia caldo) */
 .forecast-day-card {
-  --bs-card-bg: #f7eee3;
-  background-color: #f7eee3 !important;
-  border: 1px solid #efe4d7 !important;
-  border-radius: 18px !important;
-  color: #1f1c1a !important;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
-.forecast-day-card:hover {
+.favorite-city-card {
+  cursor: default;
+  transition: transform 0.2s ease;
+}
+
+.forecast-day-card:hover,
+.favorite-city-card:hover {
   transform: translateY(-2px);
 }
 
 .forecast-day-card.active-day {
-  background-color: #f2dec4 !important;
-  border-color: #e4c8a4 !important;
+  background-color: var(--bg-card-active) !important;
 }
 
-/* Riquadri singoli delle fasce orarie in /previsioni */
+.favorite-city-card.is-default {
+  border: 2px solid var(--teal) !important;
+}
+
+.sun-card,
+.hourly-card,
 .hourly-slot-box {
-  background-color: #fbf6ef;
-  border: 1px solid rgba(239, 228, 215, 0.9);
-  border-radius: 14px;
+  --bs-card-bg: var(--bg-subcard);
+  background-color: var(--bg-subcard) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  color: var(--text-main) !important;
   height: 100%;
 }
 
-.hourly-dot {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: #ffffff;
-  border: 2.5px solid #169388;
-  transform: translate(-50%, -50%);
-  z-index: 3;
-}
+/* Grafici e indicatori */
+.delta-up { color: #5b9a68; }
+.delta-eq { color: #4f79b8; }
+.delta-down { color: #c8645a; }
 
-.hourly-dot.active {
-  width: 11px;
-  height: 11px;
-  background-color: #169388;
-}
-
-/* Freccine confronto vs ieri */
-.delta-up {
-  color: #5b9a68;
-}
-
-.delta-eq {
-  color: #4f79b8;
-}
-
-.delta-down {
-  color: #c8645a;
-}
-
-/* Tooltip interno al grafico con animazione fluida */
 .chart-svg-container {
   position: relative;
 }
@@ -266,14 +227,31 @@ body {
   position: absolute;
   transform: translate(-50%, 0);
   transition: left 0.22s ease-out, top 0.22s ease-out;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(4px);
+  background: var(--bg-sidebar);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 0.4rem 0.75rem;
   pointer-events: none;
   white-space: nowrap;
   z-index: 5;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.hourly-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid #169388;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+
+.hourly-dot.active {
+  width: 11px;
+  height: 11px;
+  background: #169388;
 }
 
 /* Icona Meteo Principale Colonna Destra */
@@ -290,7 +268,7 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle, #ffd56b 0%, #f5b433 75%, rgba(245, 180, 51, 0) 100%);
+  background: radial-gradient(circle, #ffd56b 0%, #f5b433 75%, transparent 100%);
 }
 
 .hero-cloud-shape {
@@ -301,160 +279,89 @@ body {
   height: 45px;
   background: linear-gradient(180deg, #ffffff 0%, #f5ece1 100%);
   border-radius: 999px;
-  box-shadow: 0 8px 18px rgba(130, 102, 74, 0.12);
 }
 
-.hero-cloud-shape::before {
+.hero-cloud-shape::before,
+.hero-cloud-shape::after {
   content: '';
   position: absolute;
-  top: -19px;
-  left: 14px;
-  width: 37px;
-  height: 37px;
   background: #ffffff;
   border-radius: 50%;
 }
 
+.hero-cloud-shape::before {
+  top: -19px;
+  left: 14px;
+  width: 37px;
+  height: 37px;
+}
+
 .hero-cloud-shape::after {
-  content: '';
-  position: absolute;
   top: -10px;
   right: 12px;
   width: 24px;
   height: 24px;
-  background: #fcf9f5;
-  border-radius: 50%;
 }
 
-/* Card Alba/Tramonto e Previsioni Orarie */
-.sun-card,
-.hourly-card {
-  --bs-card-bg: #fbf6ef;
-  background-color: #fbf6ef !important;
-  border: 1px solid rgba(255, 255, 255, 0.6) !important;
-  border-radius: 16px !important;
-  box-shadow: none !important;
-}
-
-/* =========================================
-   TEMA SCURO GLOBALE
-   ========================================= */
-.weather-dashboard-wrapper.theme-dark {
-  background-color: #141312;
-  color: #f5f0eb;
-}
-
-.theme-dark .weather-card-shell,
-.theme-dark .left-panel {
-  background-color: #1d1b19;
-  color: #f5f0eb;
-}
-
-.theme-dark .right-panel {
-  background: linear-gradient(155deg, #2d2620 0%, #211c17 100%);
-  color: #f5f0eb;
-}
-
-.theme-dark .nav-sidebar {
-  background-color: #181615 !important;
-  color: #f5f0eb !important;
-}
-
-.theme-dark .nav-sidebar h2 {
-  color: #f5f0eb !important;
-}
-
-.theme-dark .border-end-custom {
-  border-right-color: #2f2b28 !important;
-}
-
-.theme-dark .border-top-custom {
-  border-top-color: #2f2b28 !important;
-}
-
-.theme-dark .sidebar-nav-link {
-  color: #e5ddd5 !important;
-}
-
-.theme-dark .sidebar-nav-link svg {
-  color: #e5ddd5 !important;
-}
-
-.theme-dark .sidebar-nav-link:hover {
-  background-color: #282522 !important;
+/* Componenti pagina Le Mie Città */
+.add-city-teal-btn {
+  background-color: var(--teal) !important;
   color: #ffffff !important;
+  font-size: 0.9rem !important;
 }
 
-.theme-dark .sidebar-nav-link.active {
-  background-color: #3d342c !important;
-  color: #ffffff !important;
+.default-city-badge {
+  background-color: var(--bg-card-active) !important;
+  color: var(--text-main) !important;
+  font-size: 0.72rem;
 }
 
-.theme-dark .sidebar-theme-btn {
-  background-color: #282522 !important;
-  color: #f5f0eb !important;
+.comp-bar-teal,
+.comp-bar-amber {
+  width: 24px;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.3s ease;
 }
 
-.theme-dark .sidebar-theme-btn:hover {
-  background-color: #3d342c !important;
+.comp-bar-teal,
+.legend-dot-teal {
+  background-color: var(--teal);
 }
 
-.theme-dark .metric-box,
-.theme-dark .chart-box,
-.theme-dark .search-pill,
-.theme-dark .unit-switch,
-.theme-dark .theme-toggle-btn,
-.theme-dark .add-pill,
-.theme-dark .forecast-day-card {
-  --bs-card-bg: #282522;
-  background-color: #282522 !important;
-  border-color: #34302c !important;
-  color: #f5f0eb !important;
+.comp-bar-amber,
+.legend-dot-amber {
+  background-color: #f2aa52;
 }
 
-.theme-dark .forecast-day-card.active-day {
-  background-color: #3d342c !important;
-  border-color: #54473b !important;
+.legend-dot-teal,
+.legend-dot-amber {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
 }
 
-.theme-dark .hourly-slot-box {
-  background-color: #1f1d1b !important;
-  border-color: #34302c !important;
-  color: #f5f0eb !important;
+/* Spinner Sole rotante */
+.sun-spinner-icon {
+  animation: spinSun 3s linear infinite;
 }
 
-.theme-dark .metric-icon,
-.theme-dark .search-input-custom {
-  color: #f5f0eb !important;
+@keyframes spinSun {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.theme-dark .search-input-custom::placeholder {
-  color: #f5f0eb !important;
-  opacity: 0.9 !important;
-}
+@media (min-width: 1200px) {
+  .left-panel,
+  .right-panel {
+    padding: 2rem !important;
+  }
 
-.theme-dark .text-muted-custom {
-  color: #b5aba2 !important;
-}
-
-.theme-dark .city-pill {
-  color: #cfc6bd !important;
-}
-
-.theme-dark .city-pill.active {
-  background-color: #3d342c !important;
-  color: #ffffff !important;
-}
-
-.theme-dark .sun-card,
-.theme-dark .hourly-card {
-  --bs-card-bg: rgba(255, 255, 255, 0.08);
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
-  color: #f5f0eb;
-}
-
-.theme-dark .chart-tooltip {
-  background: rgba(40, 37, 34, 0.95);
-  color: #f5f0eb;
+  .search-pill {
+    min-width: 250px;
+  }
 }

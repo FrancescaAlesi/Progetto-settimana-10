@@ -12,6 +12,7 @@ import {
   FiWind
 } from 'react-icons/fi';
 import { buildWeatherUrl } from '../config';
+import SunSpinner from '../components/SunSpinner';
 
 const DEFAULT_CITIES = [
   { label: 'Genova', query: 'Genova,IT' },
@@ -239,13 +240,7 @@ const Previsioni = ({
         </Col>
       </Row>
 
-      {isLoading && (
-        <div className="text-center py-5">
-          <Spinner animation="border" role="status">
-            <span className="visually-hidden">Caricamento...</span>
-          </Spinner>
-        </div>
-      )}
+      {isLoading && <SunSpinner />}
 
       {errore && <Alert variant="warning">{errore}</Alert>}
 

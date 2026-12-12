@@ -1,6 +1,6 @@
 import { Nav, Button } from 'react-bootstrap';
 import { NavLink } from 'react-router';
-import { FiGrid, FiCalendar, FiWind, FiMapPin, FiSun, FiMoon } from 'react-icons/fi';
+import { FiGrid, FiCalendar, FiMapPin, FiSun, FiMoon } from 'react-icons/fi';
 
 const NavigationSidebar = ({ darkMode, onToggleDarkMode }) => {
   const now = new Date();
@@ -43,15 +43,6 @@ const NavigationSidebar = ({ darkMode, onToggleDarkMode }) => {
           >
             <FiCalendar size={18} />
             <span>Previsioni</span>
-          </Nav.Link>
-
-          <Nav.Link
-            as={NavLink}
-            to="/qualita-aria"
-            className="sidebar-nav-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 text-nowrap"
-          >
-            <FiWind size={18} />
-            <span>Qualità dell'Aria</span>
           </Nav.Link>
 
           <Nav.Link
